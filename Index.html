@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bobber Buddies">
+<meta name="description" content="Bobber Buddies — The fishing app for kids everywhere. Fish guides, catch logs, badges and fishing spots across all 50 US states.">
+<meta name="theme-color" content="#CC2222">
+<title>Bobber Buddies 🎣</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--red:#CC2222;--darkred:#991a1a;--black:#1a1a1a;--blue:#2196c4;--lightblue:#e8f4fd;--water:#4a9fd4;--green:#2e7d32;--tan:#f5f0e8;--white:#ffffff;--gray:#666;--lightgray:#f0f0f0;}
+body{font-family:system-ui,-apple-system,sans-serif;background:var(--tan);color:var(--black);max-width:480px;margin:0 auto;min-height:100vh;overflow-x:hidden;}
+.screen{display:none;min-height:100vh;padding-bottom:80px;}
+.screen.active{display:block;}
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--white);border-top:2px solid var(--red);display:flex;z-index:100;box-shadow:0 -2px 12px rgba(0,0,0,.1);}
+.nav-btn{flex:1;border:none;background:none;padding:10px 4px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:600;color:var(--gray);transition:color .15s;font-family:inherit;}
+.nav-btn.active{color:var(--red);}
+.nav-btn .ico{font-size:22px;line-height:1;}
+.site-header{background:var(--white);padding:12px 16px 8px;border-bottom:2px solid var(--red);}
+.hero{background:linear-gradient(180deg,var(--lightblue) 0%,var(--white) 100%);padding:20px 16px 24px;text-align:center;}
+.hero-tag{font-size:13px;font-weight:700;color:var(--water);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;}
+.hero-title{font-size:22px;font-weight:800;color:var(--black);line-height:1.3;margin-bottom:10px;}
+.hero-sub{font-size:14px;color:var(--gray);line-height:1.6;}
+.features{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:16px;}
+.feat-card{background:var(--white);border-radius:14px;padding:16px 12px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.07);cursor:pointer;border:2px solid transparent;transition:border-color .15s,transform .12s;}
+.feat-card:active{transform:scale(.96);}
+.feat-card .ico{font-size:36px;margin-bottom:8px;}
+.feat-card h3{font-size:13px;font-weight:700;color:var(--black);margin-bottom:4px;}
+.feat-card p{font-size:11px;color:var(--gray);line-height:1.4;}
+.feat-card.red{border-color:var(--red);}
+.feat-card.blue{border-color:var(--water);}
+.feat-card.green{border-color:var(--green);}
+.fotd-section{margin:0 16px 16px;background:linear-gradient(135deg,var(--red),var(--darkred));border-radius:16px;padding:16px;color:var(--white);}
+.fotd-label{font-size:10px;font-weight:700;letter-spacing:2px;opacity:.8;margin-bottom:6px;}
+.fotd-fish{display:flex;align-items:center;gap:12px;}
+.fotd-emoji{font-size:48px;}
+.fotd-info h3{font-size:16px;font-weight:800;}
+.fotd-info p{font-size:12px;opacity:.85;line-height:1.4;margin-top:4px;}
+.season-section{margin:0 16px 16px;background:var(--white);border-radius:16px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,.07);}
+.season-label{font-size:10px;font-weight:700;letter-spacing:2px;color:var(--gray);margin-bottom:8px;}
+.season-tip{display:flex;align-items:flex-start;gap:10px;}
+.season-tip .ico{font-size:28px;}
+.season-tip-text h4{font-size:14px;font-weight:700;color:var(--black);margin-bottom:3px;}
+.season-tip-text p{font-size:12px;color:var(--gray);line-height:1.5;}
+.merch-banner{margin:0 16px 16px;background:linear-gradient(135deg,var(--black),#333);border-radius:16px;padding:20px;color:var(--white);text-align:center;}
+.merch-banner h3{font-size:18px;font-weight:900;margin-bottom:6px;}
+.merch-banner p{font-size:12px;opacity:.8;margin-bottom:14px;line-height:1.5;}
+.merch-banner .coming-soon{display:inline-block;background:var(--red);color:var(--white);font-size:12px;font-weight:700;padding:8px 20px;border-radius:20px;letter-spacing:1px;}
+.screen-header{background:var(--white);padding:14px 16px;border-bottom:2px solid var(--lightgray);display:flex;align-items:center;gap:10px;}
+.back-btn{background:none;border:none;font-size:22px;cursor:pointer;padding:0;line-height:1;}
+.screen-header h2{font-size:18px;font-weight:800;color:var(--black);}
+.filter-tabs{display:flex;gap:8px;padding:12px 16px;overflow-x:auto;background:var(--white);border-bottom:1px solid var(--lightgray);}
+.filter-tab{border:2px solid var(--lightgray);background:var(--white);border-radius:20px;padding:6px 14px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;font-family:inherit;color:var(--gray);transition:all .15s;}
+.filter-tab.active{background:var(--red);border-color:var(--red);color:var(--white);}
+.fish-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 16px;}
+.fish-card{background:var(--white);border-radius:14px;padding:14px 10px;text-align:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.07);transition:transform .12s;}
+.fish-card:active{transform:scale(.95);}
+.fish-card .fish-emoji{font-size:44px;margin-bottom:6px;}
+.fish-card h3{font-size:13px;font-weight:700;color:var(--black);}
+.fish-card .fish-type{font-size:10px;color:var(--water);font-weight:600;margin-top:2px;}
+.fish-card .fish-diff{font-size:10px;color:var(--gray);margin-top:2px;}
+.fish-detail{display:none;}
+.fish-detail.active{display:block;}
+.fish-hero{background:linear-gradient(135deg,var(--lightblue),var(--white));padding:24px 16px;text-align:center;}
+.fish-hero-emoji{font-size:80px;margin-bottom:10px;}
+.fish-hero h2{font-size:24px;font-weight:900;color:var(--black);}
+.fish-hero .type-badge{display:inline-block;background:var(--water);color:var(--white);font-size:11px;font-weight:700;padding:4px 12px;border-radius:20px;margin-top:6px;letter-spacing:1px;}
+.fish-section{padding:14px 16px;border-bottom:1px solid var(--lightgray);}
+.fish-section h4{font-size:12px;font-weight:700;color:var(--red);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;}
+.fish-section p{font-size:14px;color:var(--black);line-height:1.6;}
+.fish-facts{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:14px 16px;}
+.fish-fact{background:var(--lightblue);border-radius:10px;padding:10px;text-align:center;}
+.fish-fact .fact-label{font-size:10px;color:var(--gray);font-weight:600;margin-bottom:3px;}
+.fish-fact .fact-val{font-size:13px;font-weight:800;color:var(--black);}
+.catch-btn{display:block;width:calc(100% - 32px);margin:16px;background:var(--red);color:var(--white);border:none;border-radius:14px;padding:16px;font-size:16px;font-weight:800;cursor:pointer;font-family:inherit;}
+.catch-btn:active{background:var(--darkred);}
+.tally-section{padding:16px;}
+.tally-section h3{font-size:16px;font-weight:800;margin-bottom:12px;color:var(--black);}
+.tally-fish{background:var(--white);border-radius:14px;padding:14px;margin-bottom:10px;box-shadow:0 2px 8px rgba(0,0,0,.07);}
+.tally-row{display:flex;align-items:center;gap:10px;}
+.tally-emoji{font-size:32px;}
+.tally-info{flex:1;}
+.tally-name{font-size:14px;font-weight:700;color:var(--black);}
+.tally-marks{font-size:18px;color:var(--red);margin-top:3px;letter-spacing:1px;min-height:22px;font-family:monospace;}
+.tally-count{font-size:13px;color:var(--gray);margin-top:2px;}
+.tally-btn{background:var(--red);color:var(--white);border:none;border-radius:10px;width:40px;height:40px;font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:inherit;}
+.other-section{padding:0 16px 16px;}
+.other-input{display:flex;gap:8px;}
+.other-input input{flex:1;border:2px solid var(--lightgray);border-radius:10px;padding:10px 12px;font-size:14px;font-family:inherit;}
+.other-input input:focus{outline:none;border-color:var(--red);}
+.other-input button{background:var(--red);color:var(--white);border:none;border-radius:10px;padding:10px 16px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;}
+.other-list{margin-top:10px;}
+.other-item{background:var(--white);border-radius:10px;padding:10px 12px;margin-bottom:6px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 1px 4px rgba(0,0,0,.06);}
+.other-item span{font-size:14px;font-weight:600;}
+.other-item .other-marks{font-size:16px;color:var(--red);font-family:monospace;}
+.badges-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:16px;}
+.badge-card{background:var(--white);border-radius:14px;padding:14px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.07);}
+.badge-card.earned{background:linear-gradient(135deg,#fff9e6,#fff3cc);border:2px solid #f0c040;}
+.badge-card.locked{opacity:.5;}
+.badge-emoji{font-size:40px;margin-bottom:8px;}
+.badge-name{font-size:13px;font-weight:700;color:var(--black);margin-bottom:4px;}
+.badge-desc{font-size:11px;color:var(--gray);line-height:1.4;}
+.badge-status{font-size:10px;font-weight:700;margin-top:6px;}
+.badge-card.earned .badge-status{color:#c0a000;}
+.badge-card.locked .badge-status{color:var(--gray);}
+.state-scroll{display:flex;gap:6px;padding:12px 16px;overflow-x:auto;background:var(--white);border-bottom:1px solid var(--lightgray);}
+.state-tab{border:2px solid var(--lightgray);background:var(--white);border-radius:20px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;font-family:inherit;color:var(--gray);transition:all .15s;}
+.state-tab.active{background:var(--blue);border-color:var(--blue);color:var(--white);}
+.region-label{font-size:10px;font-weight:700;color:var(--gray);letter-spacing:2px;padding:12px 16px 4px;text-transform:uppercase;}
+.spot-list{padding:0 16px 12px;}
+.spot-card{background:var(--white);border-radius:14px;padding:14px;margin-bottom:10px;box-shadow:0 2px 8px rgba(0,0,0,.07);}
+.spot-name{font-size:15px;font-weight:700;color:var(--black);margin-bottom:6px;}
+.spot-tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px;}
+.spot-tag{background:var(--lightblue);color:var(--blue);font-size:10px;font-weight:700;padding:3px 8px;border-radius:10px;}
+.spot-tag.kid{background:#e8f5e9;color:var(--green);}
+.spot-desc{font-size:12px;color:var(--gray);line-height:1.5;}
+.coming-soon-spot{background:var(--lightgray);border-radius:14px;padding:20px;text-align:center;margin-bottom:10px;}
+.coming-soon-spot p{font-size:13px;color:var(--gray);}
+.more-list{padding:12px 16px;}
+.more-section{margin-bottom:20px;}
+.more-section-title{font-size:11px;font-weight:700;color:var(--gray);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;padding:0 4px;}
+.more-item{background:var(--white);border-radius:12px;padding:14px 16px;margin-bottom:6px;display:flex;align-items:center;gap:12px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.06);transition:transform .12s;}
+.more-item:active{transform:scale(.98);}
+.more-item .ico{font-size:24px;}
+.more-item-text h4{font-size:14px;font-weight:700;color:var(--black);}
+.more-item-text p{font-size:12px;color:var(--gray);margin-top:2px;}
+.more-item .arrow{margin-left:auto;color:var(--gray);font-size:18px;}
+.subscreen{display:none;position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;height:100vh;background:var(--tan);z-index:200;overflow-y:auto;padding-bottom:30px;}
+.subscreen.active{display:block;}
+.subscreen-header{background:var(--white);padding:14px 16px;border-bottom:2px solid var(--lightgray);display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:10;}
+.subscreen-header h2{font-size:18px;font-weight:800;}
+.content-block{background:var(--white);border-radius:14px;margin:12px 16px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,.07);}
+.content-block h3{font-size:15px;font-weight:800;color:var(--black);margin-bottom:8px;}
+.content-block p{font-size:13px;color:var(--gray);line-height:1.6;margin-bottom:8px;}
+.gear-item{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid var(--lightgray);}
+.gear-item:last-child{border-bottom:none;}
+.gear-item .ico{font-size:28px;flex-shrink:0;}
+.gear-item-text h4{font-size:14px;font-weight:700;color:var(--black);}
+.gear-item-text p{font-size:12px;color:var(--gray);margin-top:2px;line-height:1.4;}
+.rule-item{padding:10px 0;border-bottom:1px solid var(--lightgray);}
+.rule-item:last-child{border-bottom:none;}
+.rule-item h4{font-size:14px;font-weight:700;color:var(--black);margin-bottom:4px;}
+.rule-item p{font-size:12px;color:var(--gray);line-height:1.5;}
+.weather-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;}
+.weather-card{background:var(--lightblue);border-radius:10px;padding:12px;text-align:center;}
+.weather-card .ico{font-size:28px;margin-bottom:4px;}
+.weather-card h4{font-size:12px;font-weight:700;color:var(--black);}
+.weather-card p{font-size:11px;color:var(--gray);margin-top:3px;line-height:1.4;}
+.safety-tip{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid var(--lightgray);}
+.safety-tip:last-child{border-bottom:none;}
+.safety-tip .ico{font-size:28px;flex-shrink:0;}
+.safety-tip h4{font-size:14px;font-weight:700;color:var(--black);margin-bottom:3px;}
+.safety-tip p{font-size:12px;color:var(--gray);line-height:1.5;}
+.badge-popup{display:none;position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;height:100vh;background:rgba(0,0,0,.6);z-index:500;align-items:center;justify-content:center;}
+.badge-popup.active{display:flex;}
+.badge-popup-box{background:var(--white);border-radius:24px;padding:32px 24px;text-align:center;margin:20px;animation:popIn .3s cubic-bezier(.34,1.56,.64,1);}
+@keyframes popIn{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
+.badge-popup-emoji{font-size:72px;margin-bottom:12px;}
+.badge-popup h2{font-size:22px;font-weight:900;color:var(--black);margin-bottom:6px;}
+.badge-popup p{font-size:14px;color:var(--gray);margin-bottom:20px;}
+.badge-popup button{background:var(--red);color:var(--white);border:none;border-radius:12px;padding:14px 32px;font-size:16px;font-weight:800;cursor:pointer;font-family:inherit;}
+</style>
+</head>
+<body>
+
+<!-- BADGE POPUP -->
+<div class="badge-popup" id="badgePopup">
+  <div class="badge-popup-box">
+    <div class="badge-popup-emoji" id="popupEmoji">🏆</div>
+    <h2 id="popupTitle">Badge Earned!</h2>
+    <p id="popupDesc">You're a fishing star!</p>
+    <button onclick="closeBadgePopup()">Awesome! 🎉</button>
+  </div>
+</div>
+
+<!-- SUBSCREENS -->
+<div class="subscreen" id="ss-gear">
+  <div class="subscreen-header"><button class="back-btn" onclick="closeSubscreen('ss-gear')">←</button><h2>🎒 Gear List</h2></div>
+  <div class="content-block">
+    <div class="gear-item"><span class="ico">🎣</span><div class="gear-item-text"><h4>Fishing Rod</h4><p>A light or ultralight rod 4–6 feet long is perfect for kids. Look for a combo kit that includes a reel.</p></div></div>
+    <div class="gear-item"><span class="ico">🪱</span><div class="gear-item-text"><h4>Bait</h4><p>Worms, small lures, or PowerBait work great. Ask at your local bait shop what's working this week.</p></div></div>
+    <div class="gear-item"><span class="ico">🪝</span><div class="gear-item-text"><h4>Hooks</h4><p>Size 6–10 hooks work for most fish. Barbless hooks are easier to remove safely.</p></div></div>
+    <div class="gear-item"><span class="ico">🔴</span><div class="gear-item-text"><h4>Bobber</h4><p>A classic red and white bobber helps you see bites and keeps your bait at the right depth.</p></div></div>
+    <div class="gear-item"><span class="ico">🏋️</span><div class="gear-item-text"><h4>Sinkers</h4><p>Small split-shot sinkers keep your bait down. Use the smallest weight that gets the job done.</p></div></div>
+    <div class="gear-item"><span class="ico">✂️</span><div class="gear-item-text"><h4>Fishing Snips</h4><p>Small scissors for cutting line safely. Much safer than teeth or a knife for kids.</p></div></div>
+    <div class="gear-item"><span class="ico">🔧</span><div class="gear-item-text"><h4>Hook Remover</h4><p>A hemostat makes getting hooks out safely easy — and is kinder to fish.</p></div></div>
+    <div class="gear-item"><span class="ico">🧴</span><div class="gear-item-text"><h4>Sunscreen</h4><p>SPF 30 or higher. Reapply every 2 hours. You can get sunburned even on cloudy days near water.</p></div></div>
+    <div class="gear-item"><span class="ico">💧</span><div class="gear-item-text"><h4>Water Bottle</h4><p>Stay hydrated, especially on warm days. Bring more than you think you'll need.</p></div></div>
+    <div class="gear-item"><span class="ico">🪣</span><div class="gear-item-text"><h4>Bucket</h4><p>A small bucket with water lets you keep fish alive temporarily before releasing them.</p></div></div>
+  </div>
+</div>
+
+<div class="subscreen" id="ss-rules">
+  <div class="subscreen-header"><button class="back-btn" onclick="closeSubscreen('ss-rules')">←</button><h2>📋 Fishing Rules</h2></div>
+  <div class="content-block">
+    <h3>Fishing Rules & Regulations</h3>
+    <p>Rules help keep fish populations healthy so there are always fish to catch! Always fish with an adult who has a valid fishing license.</p>
+    <div class="rule-item"><h4>🎫 Fishing License</h4><p>Adults need a fishing license in every US state. In most states, kids under 15 fish free with a licensed adult. Check your state's rules!</p></div>
+    <div class="rule-item"><h4>📏 Size Limits</h4><p>Many fish must be a minimum length before you can keep them. If it's too small, gently release it so it can grow bigger!</p></div>
+    <div class="rule-item"><h4>🔢 Bag Limits</h4><p>Each state limits how many fish you can keep per day. Check local rules before keeping any fish.</p></div>
+    <div class="rule-item"><h4>📅 Seasons</h4><p>Some fish have closed seasons when they're spawning. Always check local regulations for your state.</p></div>
+    <div class="rule-item"><h4>🚫 Invasive Species</h4><p>Never move fish, water, or plants between bodies of water — you could spread invasive species that harm the ecosystem.</p></div>
+    <div class="rule-item"><h4>♻️ Catch & Release</h4><p>Wet your hands before handling fish. Remove hooks quickly and gently release the fish headfirst into the water.</p></div>
+    <div class="rule-item"><h4>🗑️ Leave No Trace</h4><p>Pack out all your trash, especially fishing line, which can injure wildlife. Leave the spot cleaner than you found it.</p></div>
+  </div>
+</div>
+
+<div class="subscreen" id="ss-weather">
+  <div class="subscreen-header"><button class="back-btn" onclick="closeSubscreen('ss-weather')">←</button><h2>⛅ Weather Guide</h2></div>
+  <div class="content-block">
+    <h3>Best Fishing Conditions</h3>
+    <div class="weather-row">
+      <div class="weather-card"><div class="ico">☁️</div><h4>Cloudy Days</h4><p>Often the best fishing! Fish feel safer and move into shallower water.</p></div>
+      <div class="weather-card"><div class="ico">🌅</div><h4>Early Morning</h4><p>Fish are most active at dawn. The water is cooler and calmer.</p></div>
+      <div class="weather-card"><div class="ico">🌆</div><h4>Evening</h4><p>Second best time. Fish feed actively before dark.</p></div>
+      <div class="weather-card"><div class="ico">🌧️</div><h4>Light Rain</h4><p>Rain puts food in the water. Fish go on a feeding frenzy!</p></div>
+      <div class="weather-card"><div class="ico">☀️</div><h4>Hot Sunny Days</h4><p>Fish hide in deep cool water. Try shaded spots and deeper areas.</p></div>
+      <div class="weather-card"><div class="ico">⛈️</div><h4>Thunderstorms</h4><p>Never fish in lightning! Get off the water immediately.</p></div>
+    </div>
+  </div>
+  <div class="content-block">
+    <h3>Seasonal Tips</h3>
+    <div class="rule-item"><h4>🌸 Spring</h4><p>Fish move into shallow water to spawn. Great time for bass and trout near the shore.</p></div>
+    <div class="rule-item"><h4>☀️ Summer</h4><p>Fish early morning or evening when it's cool. Look for shade and deep water.</p></div>
+    <div class="rule-item"><h4>🍂 Fall</h4><p>Fish feed heavily to prepare for winter — one of the best times to fish all year!</p></div>
+    <div class="rule-item"><h4>❄️ Winter</h4><p>Ice fishing is popular in northern states! Fish slow down but still bite. Always check ice thickness.</p></div>
+  </div>
+</div>
+
+<div class="subscreen" id="ss-safety">
+  <div class="subscreen-header"><button class="back-btn" onclick="closeSubscreen('ss-safety')">←</button><h2>🦺 Safety First</h2></div>
+  <div class="content-block">
+    <h3>Stay Safe at the Water</h3>
+    <div class="safety-tip"><span class="ico">🦺</span><div><h4>Always Wear a Life Jacket</h4><p>When fishing from a boat or dock, always wear a properly fitted life jacket. Even strong swimmers need one.</p></div></div>
+    <div class="safety-tip"><span class="ico">👨‍👧</span><div><h4>Fish with an Adult</h4><p>Kids should always fish with a trusted adult nearby. Never fish alone at the water's edge.</p></div></div>
+    <div class="safety-tip"><span class="ico">🪝</span><div><h4>Hook Safety</h4><p>Never cast when someone is behind you. Check around before casting. If a hook gets stuck in skin, see a doctor.</p></div></div>
+    <div class="safety-tip"><span class="ico">☀️</span><div><h4>Sun & Heat</h4><p>Wear sunscreen, a hat, and sunglasses. Take shade breaks and drink plenty of water.</p></div></div>
+    <div class="safety-tip"><span class="ico">⛈️</span><div><h4>Lightning = Leave Now</h4><p>If you hear thunder or see lightning, reel in and get away from the water immediately.</p></div></div>
+    <div class="safety-tip"><span class="ico">🐍</span><div><h4>Watch for Wildlife</h4><p>Watch where you step on rocky shores. Snakes, bees, and poison ivy are common near water.</p></div></div>
+    <div class="safety-tip"><span class="ico">🧗</span><div><h4>Slippery Rocks</h4><p>Rocks near water are very slippery. Always take small steps and hold onto something when crossing rocks.</p></div></div>
+    <div class="safety-tip"><span class="ico">📞</span><div><h4>Know Your Location</h4><p>Always tell someone where you're going fishing. Bring a charged phone or have an adult carry one.</p></div></div>
+  </div>
+</div>
+
+<!-- SITE HEADER -->
+<header class="site-header">
+  <svg width="220" height="52" viewBox="0 0 440 104" role="img" xmlns="http://www.w3.org/2000/svg">
+    <title>Bobber Buddies</title>
+    <text x="8" y="58" font-size="68" font-weight="900" fill="#CC2222" font-family="Georgia,'Times New Roman',serif">B</text>
+    <clipPath id="htc"><rect x="62" y="14" width="46" height="23"/></clipPath>
+    <clipPath id="hbc"><rect x="62" y="37" width="46" height="28"/></clipPath>
+    <circle cx="85" cy="37" r="23" fill="#CC2222" clip-path="url(#htc)"/>
+    <circle cx="85" cy="37" r="23" fill="#f5f5f5" clip-path="url(#hbc)"/>
+    <circle cx="85" cy="37" r="23" fill="none" stroke="#1a1a1a" stroke-width="2"/>
+    <rect x="62" y="34" width="46" height="5" fill="#1a1a1a"/>
+    <circle cx="77" cy="26" r="3.5" fill="#1a1a1a"/>
+    <circle cx="93" cy="26" r="3.5" fill="#1a1a1a"/>
+    <circle cx="76" cy="25" r="1.4" fill="#fff"/>
+    <circle cx="92" cy="25" r="1.4" fill="#fff"/>
+    <path d="M 78,46 Q 85,53 92,46" fill="none" stroke="#1a1a1a" stroke-width="1.8" stroke-linecap="round"/>
+    <ellipse cx="68" cy="42" rx="4" ry="2.5" fill="#FF6B6B" opacity="0.4"/>
+    <ellipse cx="102" cy="42" rx="4" ry="2.5" fill="#FF6B6B" opacity="0.4"/>
+    <ellipse cx="85" cy="62" rx="26" ry="5" fill="none" stroke="#4a9fd4" stroke-width="1.4" opacity="0.55"/>
+    <text x="112" y="58" font-size="68" font-weight="900" fill="#CC2222" font-family="Georgia,'Times New Roman',serif">bber</text>
+    <text x="8" y="96" font-size="68" font-weight="900" fill="#1a1a1a" font-family="Georgia,'Times New Roman',serif">Buddies</text>
+  </svg>
+</header>
+
+<!-- HOME -->
+<div class="screen active" id="screen-home">
+  <div class="hero">
+    <div class="hero-tag">The Fishing App for Kids Everywhere</div>
+    <div class="hero-title">Your fishing adventure starts here! 🎣</div>
+    <div class="hero-sub">Fish guides, catch logs, badges and fishing spots for young anglers across the USA and beyond.</div>
+  </div>
+  <div class="features">
+    <div class="feat-card red" onclick="showScreen('screen-fish')"><div class="ico">🐟</div><h3>Fish Guide</h3><p>20 species — freshwater & saltwater</p></div>
+    <div class="feat-card red" onclick="showScreen('screen-log')"><div class="ico">📋</div><h3>Catch Log</h3><p>Tally your catches on the water</p></div>
+    <div class="feat-card blue" onclick="showScreen('screen-spots')"><div class="ico">📍</div><h3>Fishing Spots</h3><p>Top spots across all 50 states</p></div>
+    <div class="feat-card green" onclick="showScreen('screen-badges')"><div class="ico">🏆</div><h3>Badges</h3><p>Earn awards as you fish!</p></div>
+  </div>
+  <div class="fotd-section" id="fotd-home"></div>
+  <div class="season-section" id="season-home"></div>
+  <div class="merch-banner">
+    <h3>👕 Bobber Buddies Gear</h3>
+    <p>Hats, shirts, stickers and more coming soon to the Bobber Buddies store!</p>
+    <span class="coming-soon">COMING SOON</span>
+  </div>
+</div>
+
+<!-- FISH GUIDE -->
+<div class="screen" id="screen-fish">
+  <div id="fish-list-view">
+    <div class="screen-header"><button class="back-btn" onclick="showScreen('screen-home')">←</button><h2>🐟 Fish Guide</h2></div>
+    <div class="filter-tabs">
+      <button class="filter-tab active" onclick="filterFish('all',this)">All Fish</button>
+      <button class="filter-tab" onclick="filterFish('saltwater',this)">🌊 Saltwater</button>
+      <button class="filter-tab" onclick="filterFish('freshwater',this)">🏞️ Freshwater</button>
+    </div>
+    <div class="fish-grid" id="fish-grid"></div>
+  </div>
+  <div id="fish-detail-view" class="fish-detail">
+    <div class="screen-header"><button class="back-btn" onclick="showFishList()">←</button><h2 id="detail-name">Fish</h2></div>
+    <div id="fish-detail-content"></div>
+  </div>
+</div>
+
+<!-- CATCH LOG -->
+<div class="screen" id="screen-log">
+  <div class="screen-header"><button class="back-btn" onclick="showScreen('screen-home')">←</button><h2>📋 My Catch Log</h2></div>
+  <div class="tally-section"><h3>Tap + to log a catch!</h3><div id="tally-list"></div></div>
+  <div class="other-section">
+    <h3 style="font-size:15px;font-weight:800;margin-bottom:8px;">🐠 Other Fish</h3>
+    <div class="other-input">
+      <input type="text" id="other-input" placeholder="Type fish name..." maxlength="30"/>
+      <button onclick="addOtherFish()">Add</button>
+    </div>
+    <div class="other-list" id="other-list"></div>
+  </div>
+</div>
+
+<!-- BADGES -->
+<div class="screen" id="screen-badges">
+  <div class="screen-header"><button class="back-btn" onclick="showScreen('screen-home')">←</button><h2>🏆 My Badges</h2></div>
+  <div class="badges-grid" id="badges-grid"></div>
+</div>
+
+<!-- SPOTS -->
+<div class="screen" id="screen-spots">
+  <div class="screen-header"><button class="back-btn" onclick="showScreen('screen-home')">←</button><h2>📍 Fishing Spots</h2></div>
+  <div class="state-scroll" id="state-tabs"></div>
+  <div id="spot-list"></div>
+</div>
+
+<!-- MORE -->
+<div class="screen" id="screen-more">
+  <div class="screen-header"><h2>More</h2></div>
+  <div class="more-list">
+    <div class="more-section">
+      <div class="more-section-title">Fishing Help</div>
+      <div class="more-item" onclick="openSubscreen('ss-gear')"><span class="ico">🎒</span><div class="more-item-text"><h4>Gear List</h4><p>What to bring fishing</p></div><span class="arrow">›</span></div>
+      <div class="more-item" onclick="openSubscreen('ss-rules')"><span class="ico">📋</span><div class="more-item-text"><h4>Fishing Rules</h4><p>Licenses, limits & seasons</p></div><span class="arrow">›</span></div>
+      <div class="more-item" onclick="openSubscreen('ss-weather')"><span class="ico">⛅</span><div class="more-item-text"><h4>Weather Guide</h4><p>Best conditions for fishing</p></div><span class="arrow">›</span></div>
+      <div class="more-item" onclick="openSubscreen('ss-safety')"><span class="ico">🦺</span><div class="more-item-text"><h4>Safety First</h4><p>Stay safe at the water</p></div><span class="arrow">›</span></div>
+    </div>
+    <div class="more-section">
+      <div class="more-section-title">Coming Soon</div>
+      <div class="more-item"><span class="ico">👕</span><div class="more-item-text"><h4>Merch Store</h4><p>Hats, shirts, stickers & more</p></div><span class="arrow">›</span></div>
+      <div class="more-item"><span class="ico">📸</span><div class="more-item-text"><h4>Share Your Catch</h4><p>Community catch feed</p></div><span class="arrow">›</span></div>
+      <div class="more-item"><span class="ico">🌍</span><div class="more-item-text"><h4>Worldwide Spots</h4><p>International fishing locations</p></div><span class="arrow">›</span></div>
+    </div>
+    <div class="more-section">
+      <div class="more-section-title">About</div>
+      <div class="more-item"><span class="ico">🎣</span><div class="more-item-text"><h4>Bobber Buddies</h4><p>The fishing app for kids everywhere</p></div></div>
+    </div>
+  </div>
+</div>
+
+<nav class="nav">
+  <button class="nav-btn active" onclick="showScreen('screen-home')" id="nav-home"><span class="ico">🏠</span>Home</button>
+  <button class="nav-btn" onclick="showScreen('screen-fish')" id="nav-fish"><span class="ico">🐟</span>Fish</button>
+  <button class="nav-btn" onclick="showScreen('screen-log')" id="nav-log"><span class="ico">📋</span>Log</button>
+  <button class="nav-btn" onclick="showScreen('screen-spots')" id="nav-spots"><span class="ico">📍</span>Spots</button>
+  <button class="nav-btn" onclick="showScreen('screen-more')" id="nav-more"><span class="ico">☰</span>More</button>
+</nav>
+
+<script>
+const FISH=[
+  // Saltwater
+  {id:'striped-bass',name:'Striped Bass',emoji:'🐟',type:'saltwater',difficulty:'Medium',size:'Up to 50+ lbs',habitat:'Coastal waters, rivers',season:'Spring–Fall',desc:'The striped bass is one of the most prized saltwater fish along the Atlantic Coast. Look for them along rocky coastlines, tidal rivers, and near jetties.',howto:'Cast near rocky structure at dawn or dusk. Use sandworms, clams, or swimming lures. Fish during incoming or outgoing tide for best results.',minSize:'28 inches (varies by state)',funFact:'Striped bass migrate hundreds of miles each year between feeding and spawning grounds.'},
+  {id:'bluefish',name:'Bluefish',emoji:'🐠',type:'saltwater',difficulty:'Easy',size:'Up to 20 lbs',habitat:'Open ocean, bays',season:'Summer–Fall',desc:'Bluefish are ferocious fighters and one of the most exciting catches along the Atlantic Coast. They travel in large schools and attack bait aggressively.',howto:'Look for diving birds over the water — that means bluefish are feeding below! Use metal lures, poppers, or cut bait. Watch out for their sharp teeth!',minSize:'No minimum in most states',funFact:'Bluefish have razor-sharp teeth and can bite right through fishing line!'},
+  {id:'flounder',name:'Summer Flounder',emoji:'🫓',type:'saltwater',difficulty:'Easy',size:'Up to 15 lbs',habitat:'Sandy bottom, bays',season:'Summer',desc:'Flounder lie flat on the sandy bottom and are masters of camouflage. They are a great fish for beginners because they bite gently and are delicious.',howto:'Rig a bottom rig with a sinker and fish squid or sandworms along sandy or muddy bottoms. Drift slowly in bays and harbors.',minSize:'12 inches (varies)',funFact:'Flounder start life swimming upright, but as they grow, one eye migrates to the other side of their head!'},
+  {id:'redfish',name:'Red Drum (Redfish)',emoji:'🐟',type:'saltwater',difficulty:'Medium',size:'Up to 40+ lbs',habitat:'Coastal marshes, flats, surf',season:'Year-round',desc:'Red drum are one of the most popular inshore saltwater fish in the South and Gulf Coast. They have a distinctive black spot near their tail.',howto:'Fish in shallow grass flats and marshes with shrimp, crabs, or gold spoons. Look for "tailing" redfish with their tail out of the water!',minSize:'18 inches (varies by state)',funFact:'Red drum make a drumming sound by vibrating muscles against their swim bladder — that\'s how they got their name!'},
+  {id:'spotted-seatrout',name:'Spotted Seatrout',emoji:'🐟',type:'saltwater',difficulty:'Easy',size:'Up to 10 lbs',habitat:'Grass flats, estuaries',season:'Year-round',desc:'Spotted seatrout are one of the most popular inshore fish along the Gulf and Atlantic coasts. They love shallow grass flats and are beautiful to look at.',howto:'Use soft plastic lures or live shrimp under a popping cork over grass beds. Work the lure slowly with a pop-pause retrieve.',minSize:'15 inches (varies)',funFact:'Spotted seatrout make a croaking sound during spawning season that you can actually hear!'},
+  {id:'black-sea-bass',name:'Black Sea Bass',emoji:'🐚',type:'saltwater',difficulty:'Medium',size:'Up to 8 lbs',habitat:'Rocky reefs, wrecks',season:'Summer–Fall',desc:'Black sea bass love rocky structure and are a blast to catch. They are curious fish that bite readily on squid and clams.',howto:'Drop a hi-low rig with squid or clams straight down to the bottom near rocks or wrecks. Feel for a tap-tap bite then reel up quickly.',minSize:'13 inches (varies)',funFact:'All black sea bass are born female. The largest, most dominant fish change to male!'},
+  {id:'mackerel',name:'Atlantic Mackerel',emoji:'🐡',type:'saltwater',difficulty:'Easy',size:'Up to 2 lbs',habitat:'Open ocean, harbors',season:'Spring–Summer',desc:'Mackerel are fast, beautiful, and come in huge schools. They are one of the easiest fish to catch and put up a great fight for their size.',howto:'Use a multi-hook rig with small flies cast from a dock or boat. They hit just about anything shiny. Jig it up and down quickly.',minSize:'No minimum',funFact:'Mackerel must keep swimming constantly to breathe — they cannot stop or they will suffocate!'},
+  {id:'snook',name:'Snook',emoji:'🐟',type:'saltwater',difficulty:'Hard',size:'Up to 30+ lbs',habitat:'Mangroves, bridges, beaches',season:'Spring–Fall',desc:'Snook are the ultimate inshore trophy fish in Florida and the Gulf Coast. They are notoriously difficult to catch and fight incredibly hard.',howto:'Fish around mangrove shorelines, bridges, and passes with live bait or top-water lures. Cast right along the mangrove edge.',minSize:'28 inches in Florida (varies)',funFact:'Snook are highly sensitive to cold — a cold snap can actually kill them in shallow water!'},
+  // Freshwater
+  {id:'largemouth-bass',name:'Largemouth Bass',emoji:'🐟',type:'freshwater',difficulty:'Medium',size:'Up to 10+ lbs',habitat:'Ponds, lakes, slow rivers',season:'Spring–Fall',desc:'Largemouth bass are the most popular freshwater game fish in America. They lurk near lily pads, docks, and fallen logs waiting to ambush prey.',howto:'Cast plastic worms, frogs, or spinnerbaits near cover like lily pads and docks. Fish early morning and evening for best results.',minSize:'12 inches (varies by state)',funFact:'Largemouth bass can inhale prey by opening their large mouth and creating a powerful vacuum!'},
+  {id:'smallmouth-bass',name:'Smallmouth Bass',emoji:'🐟',type:'freshwater',difficulty:'Medium',size:'Up to 6 lbs',habitat:'Clear rocky rivers and lakes',season:'Spring–Fall',desc:'Smallmouth bass are pound for pound one of the hardest fighting freshwater fish in America. They love clean, cold, rocky rivers and clear lakes.',howto:'Cast crayfish imitations, tube jigs, or small crankbaits near rocky points and shoals. They prefer current seams in rivers.',minSize:'12 inches (varies)',funFact:'Smallmouth bass are so ferocious that they sometimes jump completely out of the water when hooked!'},
+  {id:'rainbow-trout',name:'Rainbow Trout',emoji:'🐟',type:'freshwater',difficulty:'Hard',size:'Up to 8 lbs',habitat:'Cold, clear streams and lakes',season:'Spring–Fall',desc:'Rainbow trout are the jewels of American streams — colorful, fast, and challenging to catch. They are stocked in rivers and ponds across the country each spring.',howto:'Use live worms, small spinners, or fly fish with dry flies. Approach the stream quietly and cast upstream. Trout face into the current.',minSize:'7 inches (varies by state)',funFact:'Rainbow trout can see ultraviolet light, which helps them find food invisible to humans!'},
+  {id:'brown-trout',name:'Brown Trout',emoji:'🐟',type:'freshwater',difficulty:'Hard',size:'Up to 15 lbs',habitat:'Cold streams, rivers, lakes',season:'Spring–Fall',desc:'Brown trout are the craftiest fish in American streams. They are hard to fool and hard to catch, which makes landing one very special.',howto:'Fish in the evening with small flies or spinners near undercut banks and deep pools. Move slowly and avoid casting shadows on the water.',minSize:'7 inches (varies)',funFact:'Brown trout were originally imported from Europe and have thrived in American rivers for over 150 years!'},
+  {id:'walleye',name:'Walleye',emoji:'🐟',type:'freshwater',difficulty:'Medium',size:'Up to 10 lbs',habitat:'Lakes, large rivers',season:'Year-round',desc:'Walleye are the most popular freshwater fish in the Midwest and Great Lakes region. They have excellent vision in low light and are most active at dawn and dusk.',howto:'Fish at night or in low-light conditions with jigs tipped with minnows or nightcrawlers. Walleye school up — if you catch one, stay in that spot!',minSize:'15 inches (varies)',funFact:'Walleye have a special reflective layer in their eyes called a tapetum that lets them see in the dark!'},
+  {id:'northern-pike',name:'Northern Pike',emoji:'🐟',type:'freshwater',difficulty:'Medium',size:'Up to 30+ lbs',habitat:'Weedy lakes, slow rivers',season:'Year-round',desc:'Northern pike are the apex predators of freshwater lakes in the northern US and Canada. They are aggressive, toothy, and spectacular to catch.',howto:'Cast large spoons, swimbaits, or live suckers through weedy bays and along weed edges. Pike are ambush predators — work your lure fast!',minSize:'24 inches (varies)',funFact:'Northern pike can lunge at prey with explosive speed — they are one of the fastest freshwater fish!'},
+  {id:'yellow-perch',name:'Yellow Perch',emoji:'🐟',type:'freshwater',difficulty:'Easy',size:'Up to 2 lbs',habitat:'Lakes, ponds, slow rivers',season:'Year-round',desc:'Yellow perch are the perfect beginner fish — they bite constantly, live in almost every pond and lake, and are delicious to eat.',howto:'Use a small hook with a worm or minnow below a bobber. Fish near docks, weed edges, and drop-offs. Perch school up so catch a bunch!',minSize:'No minimum in most states',funFact:'Yellow perch are one of the most popular ice fishing targets across northern states all winter long!'},
+  {id:'bluegill',name:'Bluegill',emoji:'🐟',type:'freshwater',difficulty:'Easy',size:'Up to 2 lbs',habitat:'Ponds, lakes, slow streams',season:'Spring–Fall',desc:'Bluegill are found in nearly every pond and lake in America. They are the perfect fish for beginners — they bite eagerly and fight hard for their size.',howto:'Use a small hook with a piece of worm under a bobber near docks, lily pads, and fallen logs. Easy to catch all day long!',minSize:'No minimum in most states',funFact:'Bluegill are actually a type of sunfish, and male bluegill guard their nests fiercely during spawning!'},
+  {id:'catfish',name:'Channel Catfish',emoji:'🐟',type:'freshwater',difficulty:'Easy',size:'Up to 30+ lbs',habitat:'Rivers, lakes, ponds',season:'Spring–Fall',desc:'Channel catfish are found in rivers and lakes across nearly all of the continental US. They are great for beginners because they bite hard and grow very large.',howto:'Use chicken liver, cut bait, or stink bait on the bottom near channel bends and holes. Fish at night for the biggest catfish!',minSize:'Varies by state',funFact:'Catfish have taste buds all over their body — their entire skin can taste food in the water!'},
+  {id:'chain-pickerel',name:'Chain Pickerel',emoji:'🐟',type:'freshwater',difficulty:'Easy',size:'Up to 5 lbs',habitat:'Weedy ponds and lakes',season:'Year-round',desc:'Chain pickerel are aggressive, toothy predators that will strike almost anything that moves through the weeds. Found across the eastern US.',howto:'Cast spoons, spinners, or minnows through and alongside weed beds. Pickerel are ambush predators — work your lure slowly.',minSize:'15 inches (varies)',funFact:'Chain pickerel can strike so fast that the human eye cannot follow the attack!'},
+  {id:'crappie',name:'Crappie',emoji:'🐟',type:'freshwater',difficulty:'Easy',size:'Up to 3 lbs',habitat:'Lakes, ponds, slow rivers',season:'Spring–Fall',desc:'Crappie are one of the most popular panfish in America. They school in large numbers around structure and are fantastic eating.',howto:'Use small jigs or minnows near brush piles, docks, and submerged trees. Crappie suspend at a certain depth — find it and you\'ll catch tons!',minSize:'No minimum in most states',funFact:'Crappie are called "slab" by anglers when they get big — a big crappie looks like a round slab!'},
+];
+
+const BADGES=[
+  {id:'first-cast',emoji:'🎣',name:'First Cast',desc:'Log your very first catch',req:'Catch 1 fish total',threshold:1,type:'total'},
+  {id:'five-fish',emoji:'⭐',name:'Rising Star',desc:'Catch 5 fish total',req:'Catch 5 fish total',threshold:5,type:'total'},
+  {id:'ten-fish',emoji:'🌟',name:'All Star',desc:'Catch 10 fish total',req:'Catch 10 fish total',threshold:10,type:'total'},
+  {id:'bass-master',emoji:'🏆',name:'Bass Master',desc:'Catch a largemouth or smallmouth bass',req:'Catch any bass',threshold:1,type:'species',species:['largemouth-bass','smallmouth-bass']},
+  {id:'trout-hunter',emoji:'🎖️',name:'Trout Hunter',desc:'Catch a rainbow or brown trout',req:'Catch any trout',threshold:1,type:'species',species:['rainbow-trout','brown-trout']},
+  {id:'saltwater-pro',emoji:'🌊',name:'Saltwater Pro',desc:'Catch 3 different saltwater fish',req:'3 saltwater species',threshold:3,type:'saltwater'},
+  {id:'freshwater-fan',emoji:'🏞️',name:'Freshwater Fan',desc:'Catch 3 different freshwater fish',req:'3 freshwater species',threshold:3,type:'freshwater'},
+  {id:'grand-slam',emoji:'👑',name:'Grand Slam',desc:'Catch 5 different species',req:'5 different species',threshold:5,type:'species_count'},
+  {id:'catfish-king',emoji:'😺',name:'Catfish King',desc:'Catch a channel catfish',req:'Catch a catfish',threshold:1,type:'species',species:['catfish']},
+  {id:'panfish-pro',emoji:'🍳',name:'Panfish Pro',desc:'Catch a bluegill and a crappie',req:'Catch bluegill & crappie',threshold:2,type:'multi',species:['bluegill','crappie']},
+];
+
+const STATES=[
+  {code:'AL',name:'Alabama'},{code:'AK',name:'Alaska'},{code:'AZ',name:'Arizona'},{code:'AR',name:'Arkansas'},
+  {code:'CA',name:'California'},{code:'CO',name:'Colorado'},{code:'CT',name:'Connecticut'},{code:'DE',name:'Delaware'},
+  {code:'FL',name:'Florida'},{code:'GA',name:'Georgia'},{code:'HI',name:'Hawaii'},{code:'ID',name:'Idaho'},
+  {code:'IL',name:'Illinois'},{code:'IN',name:'Indiana'},{code:'IA',name:'Iowa'},{code:'KS',name:'Kansas'},
+  {code:'KY',name:'Kentucky'},{code:'LA',name:'Louisiana'},{code:'ME',name:'Maine'},{code:'MD',name:'Maryland'},
+  {code:'MA',name:'Massachusetts'},{code:'MI',name:'Michigan'},{code:'MN',name:'Minnesota'},{code:'MS',name:'Mississippi'},
+  {code:'MO',name:'Missouri'},{code:'MT',name:'Montana'},{code:'NE',name:'Nebraska'},{code:'NV',name:'Nevada'},
+  {code:'NH',name:'New Hampshire'},{code:'NJ',name:'New Jersey'},{code:'NM',name:'New Mexico'},{code:'NY',name:'New York'},
+  {code:'NC',name:'North Carolina'},{code:'ND',name:'North Dakota'},{code:'OH',name:'Ohio'},{code:'OK',name:'Oklahoma'},
+  {code:'OR',name:'Oregon'},{code:'PA',name:'Pennsylvania'},{code:'RI',name:'Rhode Island'},{code:'SC',name:'South Carolina'},
+  {code:'SD',name:'South Dakota'},{code:'TN',name:'Tennessee'},{code:'TX',name:'Texas'},{code:'UT',name:'Utah'},
+  {code:'VT',name:'Vermont'},{code:'VA',name:'Virginia'},{code:'WA',name:'Washington'},{code:'WV',name:'West Virginia'},
+  {code:'WI',name:'Wisconsin'},{code:'WY',name:'Wyoming'},
+];
+
+const SPOTS={
+  CT:[
+    {name:'Hammonasset Beach State Park',tags:['saltwater','beach','kid-friendly'],desc:'One of Connecticut\'s best family fishing spots. Fish for flounder and sea bass from the beach or nearby pier.'},
+    {name:'Housatonic River — Derby',tags:['freshwater','trout','access'],desc:'Classic trout water stocked heavily each spring. Great for rainbow and brown trout from April onward.'},
+    {name:'Candlewood Lake',tags:['freshwater','bass','dock'],desc:'Connecticut\'s largest lake. Excellent largemouth bass and yellow perch fishing from shore and docks.'},
+    {name:'Niantic River',tags:['saltwater','striped bass','kayak'],desc:'A tidal river full of striped bass in spring and fall. Easy to fish from shore or a kayak.'},
+    {name:'Black Pond — Meriden',tags:['freshwater','perch','kid-friendly'],desc:'A quiet, stocked pond perfect for kids. Yellow perch and stocked trout bite all season long.'},
+    {name:'New Haven Harbor',tags:['saltwater','flounder','dock'],desc:'Fish from public docks for scup, flounder, and bluefish during summer months.'},
+  ],
+  MA:[
+    {name:'Cape Cod Canal',tags:['saltwater','striped bass','access'],desc:'World-famous striped bass fishing from the bike path along the canal. Cast during moving tides.'},
+    {name:'Quabbin Reservoir',tags:['freshwater','trout','salmon'],desc:'Massachusetts\'s premier trout and landlocked salmon fishery. Boat or shore access available.'},
+    {name:'Duxbury Bay',tags:['saltwater','flounder','kid-friendly'],desc:'Calm bay excellent for flounder and scup. Great from kayaks or the shore on an incoming tide.'},
+    {name:'Wachusett Reservoir',tags:['freshwater','bass','trout'],desc:'Stocked heavily each spring. Bass and trout fishing with beautiful surroundings.'},
+    {name:'Nantucket Sound — Harwich Port',tags:['saltwater','bluefish','beach'],desc:'Blues and mackerel crash bait in summer. Cast from the beach early morning for great action.'},
+    {name:'Charles River — Watertown',tags:['freshwater','bass','pickerel'],desc:'Urban fishing at its best. Largemouth bass and chain pickerel near the dam and weed beds.'},
+  ],
+  ME:[
+    {name:'Sebago Lake',tags:['freshwater','salmon','trout','boat'],desc:'Maine\'s deepest lake and home to landlocked Atlantic salmon and lake trout. A true bucket-list fishery.'},
+    {name:'Kennebec River — Augusta',tags:['freshwater','striped bass','access'],desc:'Striped bass run this historic river in summer. Great shore access near the dam.'},
+    {name:'Old Orchard Beach Pier',tags:['saltwater','mackerel','kid-friendly'],desc:'Drop a mackerel tree off the pier in summer for constant action. Perfect for kids!'},
+    {name:'Moosehead Lake',tags:['freshwater','trout','salmon','boat'],desc:'Remote and stunning. Brook trout and landlocked salmon thrive in this cold, clear lake.'},
+    {name:'Pemaquid Beach',tags:['saltwater','striped bass','beach'],desc:'Rocky coastline excellent for stripers at dawn. Check the tidal pools for marine life too.'},
+    {name:'Rangeley Lakes',tags:['freshwater','trout','fly fishing'],desc:'World-renowned brook trout fly fishing in a spectacular mountain setting.'},
+  ],
+  NH:[
+    {name:'Lake Winnipesaukee',tags:['freshwater','bass','perch','boat'],desc:'New Hampshire\'s largest lake. Excellent smallmouth bass, yellow perch, and lake trout fishing.'},
+    {name:'Merrimack River — Concord',tags:['freshwater','bass','shore'],desc:'Good shore fishing for largemouth and smallmouth bass near bridges and rocky points.'},
+    {name:'Hampton Beach',tags:['saltwater','striped bass','beach','kid-friendly'],desc:'NH\'s most popular beach. Stripers and bluefish cruise the surf at dawn and dusk.'},
+    {name:'Squam Lake',tags:['freshwater','trout','salmon'],desc:'Pristine mountain lake. Lake trout and salmon in a stunning setting.'},
+    {name:'Connecticut Lakes — Pittsburg',tags:['freshwater','brook trout','remote'],desc:'Wild brook trout in a remote setting near the Canadian border. Fly fishing paradise.'},
+    {name:'Great Bay Estuary',tags:['saltwater','striped bass','kayak'],desc:'Protected bay with excellent striped bass fishing by kayak during summer months.'},
+  ],
+  RI:[
+    {name:'Narragansett Bay',tags:['saltwater','striped bass','bluefish','boat'],desc:'Rhode Island\'s crown jewel for saltwater fishing. Stripers, blues, and flounder all summer long.'},
+    {name:'Point Judith Pond',tags:['saltwater','flounder','scup'],desc:'Calm coastal pond excellent for flounder and scup. Great from shore or a small boat.'},
+    {name:'Scituate Reservoir',tags:['freshwater','bass','trout'],desc:'Heavily stocked reservoir with good bass and trout populations near accessible shoreline.'},
+    {name:'Easton\'s Beach — Newport',tags:['saltwater','striped bass','beach','kid-friendly'],desc:'Historic Newport beach with great surf fishing for stripers at dawn during summer.'},
+    {name:'Wood River',tags:['freshwater','trout','fly fishing'],desc:'One of Rhode Island\'s best trout streams. Stocked spring and fall with rainbows and browns.'},
+    {name:'Worden Pond',tags:['freshwater','bass','pickerel','kid-friendly'],desc:'Rhode Island\'s largest natural pond. Excellent largemouth bass and chain pickerel from shore.'},
+  ],
+  VT:[
+    {name:'Lake Champlain',tags:['freshwater','bass','pike','boat'],desc:'Legendary freshwater fishery. World-class smallmouth bass, northern pike, and walleye.'},
+    {name:'Missisquoi River',tags:['freshwater','bass','pike'],desc:'Northern Vermont river with excellent smallmouth bass and northern pike fishing.'},
+    {name:'Willoughby Lake',tags:['freshwater','trout','smelt'],desc:'Deep, clear mountain lake with native lake trout and landlocked salmon.'},
+    {name:'Battenkill River',tags:['freshwater','trout','fly fishing'],desc:'One of the most famous trout streams in the Northeast. Wild brown trout in a beautiful valley.'},
+    {name:'Harriman Reservoir',tags:['freshwater','bass','trout','boat'],desc:'Large southern Vermont reservoir. Rainbow trout, smallmouth bass, and yellow perch.'},
+    {name:'Connecticut River — Brattleboro',tags:['freshwater','bass','walleye','shore'],desc:'Good shore fishing for bass and walleye near the public boat launch. Family friendly.'},
+  ],
+  FL:[
+    {name:'Everglades National Park',tags:['saltwater','freshwater','snook','kid-friendly'],desc:'World-famous fishing in a stunning wilderness. Snook, redfish, and largemouth bass all in one park!'},
+    {name:'Lake Okeechobee',tags:['freshwater','bass','crappie','boat'],desc:'One of the best largemouth bass lakes in the entire world. Massive bass caught every day.'},
+    {name:'Tampa Bay',tags:['saltwater','redfish','snook','kayak'],desc:'One of Florida\'s best inshore fisheries. Redfish, snook, and spotted seatrout in the grass flats.'},
+    {name:'Destin Harbor — Destin',tags:['saltwater','kid-friendly','dock'],desc:'The "World\'s Luckiest Fishing Village." Drop a line from the dock or pier for easy catches.'},
+    {name:'St. Johns River',tags:['freshwater','bass','crappie'],desc:'Florida\'s most famous river. Giant largemouth bass and huge crappie in the weed beds.'},
+    {name:'Florida Keys — Seven Mile Bridge',tags:['saltwater','bridge','kid-friendly'],desc:'Fish from the old bridge for permit, tarpon, and snapper. Spectacular views and great fishing.'},
+  ],
+  TX:[
+    {name:'Lake Fork',tags:['freshwater','bass','boat'],desc:'One of the top largemouth bass lakes in the entire country. Massive bass and lots of them!'},
+    {name:'Galveston Island Jetties',tags:['saltwater','redfish','trout','kid-friendly'],desc:'Fish the rock jetties for redfish, spotted seatrout, and flounder. Great for families.'},
+    {name:'Guadalupe River — Gruene',tags:['freshwater','trout','tubing'],desc:'Texas\'s most popular trout stream, stocked November through March. Beautiful Hill Country setting.'},
+    {name:'Matagorda Bay',tags:['saltwater','redfish','kayak'],desc:'World-class wade fishing for redfish on the Texas Gulf Coast. Shallow flats teeming with fish.'},
+    {name:'Amistad Reservoir',tags:['freshwater','bass','striped bass','boat'],desc:'Giant reservoir on the Mexico border with trophy largemouth, smallmouth, and striped bass.'},
+    {name:'South Padre Island',tags:['saltwater','beach','kid-friendly'],desc:'Fish the surf and Laguna Madre for redfish, black drum, and flounder year-round.'},
+  ],
+  CA:[
+    {name:'Lake Tahoe',tags:['freshwater','trout','boat'],desc:'Stunning alpine lake with rainbow and brown trout. Fish from shore or rent a boat.'},
+    {name:'Shasta Lake',tags:['freshwater','bass','trout','boat'],desc:'Northern California\'s largest reservoir. Excellent smallmouth bass and rainbow trout.'},
+    {name:'Half Moon Bay',tags:['saltwater','rockfish','pier'],desc:'Fish the pier or charter a boat for rockfish and lingcod. Great for families.'},
+    {name:'San Francisco Bay — Berkeley Pier',tags:['saltwater','striped bass','pier','kid-friendly'],desc:'The Berkeley Pier is one of California\'s most family-friendly fishing spots. Striped bass, jacksmelt, and bat rays.'},
+    {name:'Sacramento River — Red Bluff',tags:['freshwater','salmon','trout'],desc:'World-class Chinook salmon and steelhead run this legendary river in fall and winter.'},
+    {name:'Convict Lake — Mammoth',tags:['freshwater','trout','kid-friendly'],desc:'Beautiful high-altitude lake stocked heavily with rainbow trout. Gorgeous mountain scenery.'},
+  ],
+  NY:[
+    {name:'Montauk Point',tags:['saltwater','striped bass','bluefish','surf'],desc:'The tip of Long Island is one of the East Coast\'s premier surf fishing destinations for stripers and blues.'},
+    {name:'Lake George',tags:['freshwater','bass','trout','boat'],desc:'One of the most beautiful lakes in America. Smallmouth bass and lake trout in crystal clear water.'},
+    {name:'Niagara River',tags:['freshwater','salmon','trout'],desc:'World-class salmon and steelhead run this famous river. Catch fish below the falls!'},
+    {name:'Hudson River — Croton-on-Hudson',tags:['freshwater','saltwater','striped bass','shore'],desc:'Striped bass migrate up the Hudson River every spring. Great shore fishing at public access points.'},
+    {name:'Thousand Islands — Alexandria Bay',tags:['freshwater','bass','pike','boat'],desc:'A fishing paradise in the St. Lawrence River. Giant smallmouth bass and northern pike among the islands.'},
+    {name:'Catskill Streams — Delaware River',tags:['freshwater','trout','fly fishing'],desc:'The birthplace of American fly fishing. Wild brown and rainbow trout in breathtaking mountain streams.'},
+  ],
+  MN:[
+    {name:'Mille Lacs Lake',tags:['freshwater','walleye','perch','boat'],desc:'Minnesota\'s most famous walleye lake. Giant walleye and yellow perch year-round, including ice fishing.'},
+    {name:'Boundary Waters Canoe Area',tags:['freshwater','walleye','bass','remote'],desc:'One of America\'s greatest wilderness fishing destinations. Pristine lakes full of walleye and smallmouth bass.'},
+    {name:'Lake of the Woods',tags:['freshwater','walleye','sauger','boat'],desc:'Walleye capital of the world! This giant lake on the Canadian border produces trophy walleye constantly.'},
+    {name:'Mississippi River — Minneapolis',tags:['freshwater','catfish','bass','shore'],desc:'Urban fishing in a great river. Catfish, smallmouth bass, and carp from public access points.'},
+    {name:'Lake Minnetonka',tags:['freshwater','bass','crappie','boat'],desc:'Popular metro lake with good largemouth bass, crappie, and northern pike populations.'},
+    {name:'Rainy River',tags:['freshwater','walleye','sauger'],desc:'One of Minnesota\'s best walleye rivers, especially during the spring spawning run.'},
+  ],
+  WI:[
+    {name:'Lake Winnebago',tags:['freshwater','walleye','perch','boat'],desc:'Wisconsin\'s largest inland lake. Famous for its sturgeon spearing season and excellent walleye fishing.'},
+    {name:'Northwoods — Boulder Junction',tags:['freshwater','muskie','bass','boat'],desc:'The "Muskie Capital of the World." Massive muskellunge in crystal-clear northwoods lakes.'},
+    {name:'Green Bay',tags:['freshwater','walleye','perch','shore'],desc:'Excellent walleye and yellow perch fishing from piers and shore along the bay.'},
+    {name:'Dells of the Wisconsin River',tags:['freshwater','bass','catfish'],desc:'Smallmouth bass love the rocky Dells. Fish the sandstone canyons for a unique experience.'},
+    {name:'Lake Michigan — Algoma',tags:['saltwater','salmon','trout','boat'],desc:'Charter boats out of Algoma target Chinook salmon and lake trout on Lake Michigan.'},
+    {name:'Chequamegon Bay — Ashland',tags:['freshwater','walleye','bass'],desc:'Excellent walleye and smallmouth bass in this beautiful bay on Lake Superior.'},
+  ],
+  MI:[
+    {name:'Sleeping Bear Dunes — Crystal River',tags:['freshwater','trout','fly fishing','kid-friendly'],desc:'One of Michigan\'s most scenic rivers. Canoe-in fly fishing for brown and rainbow trout.'},
+    {name:'Lake St. Clair',tags:['freshwater','bass','walleye','boat'],desc:'World-class smallmouth bass lake between Michigan and Canada. Huge fish and lots of them.'},
+    {name:'Au Sable River — Grayling',tags:['freshwater','trout','fly fishing'],desc:'Michigan\'s most famous trout stream. Wild brown and brook trout in a stunning pine forest.'},
+    {name:'Grand Haven Pier',tags:['freshwater','salmon','perch','pier','kid-friendly'],desc:'Pier fishing on Lake Michigan for coho salmon, yellow perch, and alewife. Great family spot.'},
+    {name:'Burt Lake',tags:['freshwater','walleye','perch','boat'],desc:'One of the best walleye lakes in the Inland Waterway. Perch fishing is also excellent.'},
+    {name:'Pictured Rocks — Lake Superior',tags:['freshwater','lake trout','kayak'],desc:'Fish for lake trout under the stunning Pictured Rocks cliffs. Breathtaking scenery.'},
+  ],
+  CO:[
+    {name:'Blue River — Silverthorne',tags:['freshwater','trout','fly fishing'],desc:'Gold Medal trout water below Dillon Reservoir. Giant rainbow and brown trout in a stunning mountain valley.'},
+    {name:'Eleven Mile Reservoir',tags:['freshwater','trout','pike','boat'],desc:'High-altitude reservoir famous for giant pike and rainbow trout. Spectacular Rocky Mountain scenery.'},
+    {name:'South Platte River — Deckers',tags:['freshwater','trout','fly fishing'],desc:'World-class tailwater trout fishing just an hour from Denver. Massive brown trout in clear water.'},
+    {name:'Chatfield Reservoir — Denver',tags:['freshwater','bass','walleye','kid-friendly'],desc:'Urban reservoir perfect for families. Largemouth bass, walleye, and tiger muskie.'},
+    {name:'Roaring Fork River — Aspen',tags:['freshwater','trout','fly fishing'],desc:'Legendary Gold Medal trout water flowing through Aspen. Wild rainbow and brown trout.'},
+    {name:'Williams Fork Reservoir',tags:['freshwater','kokanee','trout','boat'],desc:'Excellent kokanee salmon and rainbow trout fishing in a beautiful mountain setting.'},
+  ],
+  WA:[
+    {name:'Puget Sound — Seattle',tags:['saltwater','salmon','rockfish','pier'],desc:'Fish for salmon, rockfish, and lingcod right in the Seattle metro area from piers and charters.'},
+    {name:'Columbia River — Kennewick',tags:['freshwater','salmon','walleye'],desc:'The mighty Columbia River produces Chinook salmon, steelhead, and walleye in huge numbers.'},
+    {name:'Lake Washington',tags:['freshwater','bass','trout','kayak'],desc:'Urban lake in Seattle with surprising largemouth bass and cutthroat trout populations.'},
+    {name:'Sekiu — Strait of Juan de Fuca',tags:['saltwater','salmon','halibut'],desc:'Charter fishing capital of the Olympic Peninsula. Giant Chinook salmon and Pacific halibut.'},
+    {name:'Yakima River',tags:['freshwater','trout','fly fishing'],desc:'One of Washington\'s best trout streams. Wild rainbow and brown trout in the high desert.'},
+    {name:'Lake Chelan',tags:['freshwater','trout','kokanee','boat'],desc:'Stunning deep lake with trophy lake trout, kokanee salmon, and cutthroat trout.'},
+  ],
+  OR:[
+    {name:'Deschutes River',tags:['freshwater','steelhead','trout','fly fishing'],desc:'Oregon\'s most famous river. Wild steelhead and rainbow trout in a spectacular high-desert canyon.'},
+    {name:'Crater Lake',tags:['freshwater','rainbow trout'],desc:'The deepest lake in the US. Rainbow trout in stunning volcanic surroundings.'},
+    {name:'Tillamook Bay',tags:['saltwater','salmon','crab','kid-friendly'],desc:'One of Oregon\'s best salmon bays. Coho and Chinook pour in every fall. Also great crabbing for kids.'},
+    {name:'Rogue River — Gold Beach',tags:['freshwater','salmon','steelhead'],desc:'World-famous salmon and steelhead river meeting the Pacific Ocean at Gold Beach.'},
+    {name:'Lost Lake — Mt. Hood',tags:['freshwater','trout','kayak','kid-friendly'],desc:'Beautiful lake with a backdrop of Mt. Hood. Stocked rainbow trout and beautiful scenery.'},
+    {name:'Columbia River — Astoria',tags:['freshwater','salmon','sturgeon'],desc:'Huge Chinook salmon and white sturgeon in the lower Columbia near historic Astoria.'},
+  ],
+  AK:[
+    {name:'Kenai River',tags:['freshwater','salmon','trout'],desc:'The world\'s most famous salmon river. Giant Chinook salmon up to 90 lbs and rainbow trout.'},
+    {name:'Kodiak Island',tags:['saltwater','salmon','halibut'],desc:'Remote island fishing for giant Pacific halibut and all five Pacific salmon species.'},
+    {name:'Katmai — Brooks Falls',tags:['freshwater','salmon','bear'],desc:'Watch grizzly bears catch sockeye salmon at the famous Brooks Falls. Incredible experience!'},
+    {name:'Sitka — Southeast Alaska',tags:['saltwater','salmon','halibut','rockfish'],desc:'World-class saltwater fishing in the rainforest. Coho salmon, halibut, and lingcod.'},
+    {name:'Valdez',tags:['saltwater','salmon','halibut','kid-friendly'],desc:'Alaska\'s "Halibut Capital." Catch giant halibut and silver salmon from the dock or on a charter.'},
+    {name:'Resurrection Bay — Seward',tags:['saltwater','salmon','halibut'],desc:'Stunning fjord fishing for halibut, lingcod, and salmon surrounded by glaciers.'},
+  ],
+  HI:[
+    {name:'Kona Coast — Big Island',tags:['saltwater','marlin','mahi','boat'],desc:'World-famous blue marlin fishing off the Kona Coast. Also mahi-mahi, tuna, and wahoo.'},
+    {name:'Kaneohe Bay — Oahu',tags:['saltwater','bonefish','papio','kayak'],desc:'Shallow tropical flats with bonefish and papio (baby trevally). Beautiful setting.'},
+    {name:'Waimea River — Kauai',tags:['freshwater','bass','catfish'],desc:'Freshwater fishing in Hawaii! Largemouth bass and catfish in the rivers and reservoirs.'},
+    {name:'Pearl Harbor Area Piers',tags:['saltwater','kid-friendly','pier'],desc:'Fish from shore for papio, needlefish, and goatfish. Easy and fun for kids.'},
+    {name:'Kapalua Bay — Maui',tags:['saltwater','shore','snorkeling'],desc:'Fish the reef edges for goatfish, bonefish, and small trevally from the rocky shore.'},
+    {name:'Hilo Bay — Big Island',tags:['saltwater','bonefish','shore','kid-friendly'],desc:'Wadeable flats with bonefish and small jacks right in Hilo. Great for beginners.'},
+  ],
+  LA:[
+    {name:'Venice — "End of the World"',tags:['saltwater','redfish','tuna','boat'],desc:'Louisiana\'s most remote fishing destination. Giant redfish, yellowfin tuna, and marlin offshore.'},
+    {name:'Atchafalaya Basin',tags:['freshwater','bass','catfish','kayak'],desc:'The largest river swamp in North America. Giant largemouth bass and catfish in the cypress swamps.'},
+    {name:'Lake Pontchartrain Causeway',tags:['saltwater','speckled trout','redfish','pier'],desc:'Fish the pilings under the causeway for speckled trout, redfish, and sheepshead.'},
+    {name:'Toledo Bend Reservoir',tags:['freshwater','bass','crappie','boat'],desc:'One of the top bass lakes in the South, straddling Louisiana and Texas. Monster largemouth bass.'},
+    {name:'Vermilion Bay',tags:['saltwater','redfish','flounder','kayak'],desc:'Shallow coastal bay teeming with redfish and flounder on the grass flats.'},
+    {name:'Lake Salvador',tags:['freshwater','saltwater','redfish','bass'],desc:'A mix of fresh and saltwater creates amazing fishing for both bass and redfish in the marsh.'},
+  ],
+  TN:[
+    {name:'Dale Hollow Lake',tags:['freshwater','bass','trout','boat'],desc:'Home of the world record smallmouth bass. Deep, clear water with trophy fish.'},
+    {name:'Clinch River — Clinton',tags:['freshwater','trout','fly fishing'],desc:'Tennessee\'s premier trout stream — a cold tailwater below Norris Dam. Wild rainbow trout.'},
+    {name:'Percy Priest Lake — Nashville',tags:['freshwater','bass','crappie','kid-friendly'],desc:'Metro Nashville\'s most popular fishing lake. Largemouth bass, crappie, and catfish.'},
+    {name:'Reelfoot Lake',tags:['freshwater','crappie','bass'],desc:'Created by earthquakes in 1811, Reelfoot is a magical cypress swamp full of crappie and bass.'},
+    {name:'Hiwassee River',tags:['freshwater','trout','rafting'],desc:'Trophy rainbow and brown trout in a stunning Appalachian river valley. World-class fly fishing.'},
+    {name:'Kentucky Lake — Paris Landing',tags:['freshwater','bass','crappie','stripe','boat'],desc:'One of the largest man-made lakes in the world. Excellent crappie, bass, and striped bass.'},
+  ],
+  // Default spots for states not yet detailed
+};
+
+const FOTD=[
+  {e:'🐟',t:'Striped Bass — Try fishing the incoming tide near rocky points at dawn today!'},
+  {e:'🐠',t:'Bluefish — Look for diving birds over the water — blues are feeding below!'},
+  {e:'🫓',t:'Summer Flounder — Drift slowly over sandy bottom with squid for flatties!'},
+  {e:'🐡',t:'Atlantic Mackerel — Drop a shiny lure from a dock for constant action!'},
+  {e:'🐟',t:'Largemouth Bass — Cast a plastic worm near lily pads at dawn for big bass!'},
+  {e:'🐟',t:'Rainbow Trout — Try a small spinner upstream in a cold clear stream today!'},
+  {e:'🐟',t:'Yellow Perch — Drop a worm under a bobber near a dock for easy perch!'},
+  {e:'🐟',t:'Chain Pickerel — Cast a spoon through the weeds for a toothy surprise!'},
+  {e:'🐚',t:'Black Sea Bass — Drop squid to the bottom near rocks for sea bass!'},
+  {e:'🐟',t:'Smallmouth Bass — Fish a crayfish imitation along rocky shorelines!'},
+  {e:'🐟',t:'Brown Trout — Sneak up quietly to undercut banks at dusk for browns!'},
+  {e:'🐟',t:'Bluegill — A tiny piece of worm under a bobber catches bluegill anywhere!'},
+  {e:'🐟',t:'Walleye — Fish at dusk near rocky points with a jig and minnow!'},
+  {e:'🐟',t:'Channel Catfish — Try chicken liver on the bottom near a river bend tonight!'},
+  {e:'🐟',t:'Crappie — Small jig near a dock or brush pile will load up on crappie!'},
+  {e:'🐟',t:'Northern Pike — Cast a big silver spoon through the weeds for a toothy pike!'},
+  {e:'🐟',t:'Redfish — Look for tailing redfish on the flats at low tide!'},
+  {e:'🐟',t:'Spotted Seatrout — Pop a cork over grass flats with a live shrimp!'},
+];
+
+const SEASONS={
+  winter:{i:'❄️',h:'Ice Fishing Season!',t:'In northern states, try ice fishing on frozen lakes. Walleye, perch, and pike are active all winter. Always check ice thickness!'},
+  spring:{i:'🌸',h:'Trout Season Opens!',t:'Trout are being stocked in rivers and ponds across the country. Spring is also the best time for bass and panfish near shore!'},
+  summer:{i:'☀️',h:'Saltwater Action!',t:'Head to the coast for bluefish, redfish, and stripers! Inland, fish early morning or evening when it\'s cooler for bass.'},
+  fall:{i:'🍂',h:'Feeding Frenzy!',t:'Bass, pike, and salmon feed heavily before winter. Fall is one of the absolute best times to fish — get out there!'},
+};
+
+// ── STATE ──
+let catches={};
+let otherFish={};
+let earnedBadges=new Set();
+let currentFilter='all';
+let currentState='CT';
+FISH.forEach(f=>catches[f.id]=0);
+
+// ── SCREENS ──
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  const map={'screen-home':'nav-home','screen-fish':'nav-fish','screen-log':'nav-log','screen-spots':'nav-spots','screen-more':'nav-more','screen-badges':'nav-more'};
+  if(map[id]) document.getElementById(map[id]).classList.add('active');
+  window.scrollTo(0,0);
+  if(id==='screen-log') renderTally();
+  if(id==='screen-badges') renderBadges();
+  if(id==='screen-fish') showFishList();
+}
+function openSubscreen(id){document.getElementById(id).classList.add('active');}
+function closeSubscreen(id){document.getElementById(id).classList.remove('active');}
+
+// ── FISH ──
+function filterFish(type,el){
+  currentFilter=type;
+  document.querySelectorAll('.filter-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  renderFishGrid();
+}
+function renderFishGrid(){
+  const grid=document.getElementById('fish-grid');
+  const filtered=FISH.filter(f=>currentFilter==='all'||f.type===currentFilter);
+  grid.innerHTML=filtered.map(f=>`
+    <div class="fish-card" onclick="showFishDetail('${f.id}')">
+      <div class="fish-emoji">${f.emoji}</div>
+      <h3>${f.name}</h3>
+      <div class="fish-type">${f.type==='saltwater'?'🌊 Saltwater':'🏞️ Freshwater'}</div>
+      <div class="fish-diff">${f.difficulty}</div>
+    </div>`).join('');
+}
+function showFishDetail(id){
+  const f=FISH.find(f=>f.id===id);
+  document.getElementById('fish-list-view').style.display='none';
+  document.getElementById('fish-detail-view').classList.add('active');
+  document.getElementById('detail-name').textContent=f.name;
+  document.getElementById('fish-detail-content').innerHTML=`
+    <div class="fish-hero">
+      <div class="fish-hero-emoji">${f.emoji}</div>
+      <h2>${f.name}</h2>
+      <span class="type-badge">${f.type==='saltwater'?'🌊 SALTWATER':'🏞️ FRESHWATER'}</span>
+    </div>
+    <div class="fish-facts">
+      <div class="fish-fact"><div class="fact-label">Max Size</div><div class="fact-val">${f.size}</div></div>
+      <div class="fish-fact"><div class="fact-label">Difficulty</div><div class="fact-val">${f.difficulty}</div></div>
+      <div class="fish-fact"><div class="fact-label">Best Season</div><div class="fact-val">${f.season}</div></div>
+      <div class="fish-fact"><div class="fact-label">Min Size</div><div class="fact-val">${f.minSize}</div></div>
+    </div>
+    <div class="fish-section"><h4>About</h4><p>${f.desc}</p></div>
+    <div class="fish-section"><h4>How to Catch</h4><p>${f.howto}</p></div>
+    <div class="fish-section"><h4>⭐ Fun Fact</h4><p>${f.funFact}</p></div>
+    <button class="catch-btn" onclick="logCatch('${f.id}')">🎣 I Caught One!</button>`;
+}
+function showFishList(){
+  document.getElementById('fish-list-view').style.display='';
+  document.getElementById('fish-detail-view').classList.remove('active');
+  renderFishGrid();
+}
+
+// ── CATCH LOG ──
+function tallyMarks(n){
+  if(n===0)return'';
+  let m='';
+  for(let i=0;i<Math.floor(n/5);i++)m+='||||̶ ';
+  for(let i=0;i<n%5;i++)m+='| ';
+  return m;
+}
+function renderTally(){
+  document.getElementById('tally-list').innerHTML=FISH.map(f=>`
+    <div class="tally-fish">
+      <div class="tally-row">
+        <span class="tally-emoji">${f.emoji}</span>
+        <div class="tally-info">
+          <div class="tally-name">${f.name}</div>
+          <div class="tally-marks" id="marks-${f.id}">${tallyMarks(catches[f.id])}</div>
+          <div class="tally-count" id="count-${f.id}">${catches[f.id]>0?catches[f.id]+' caught':''}</div>
+        </div>
+        <button class="tally-btn" onclick="logCatch('${f.id}')">+</button>
+      </div>
+    </div>`).join('');
+  document.getElementById('other-list').innerHTML=Object.entries(otherFish).map(([name,cnt])=>`
+    <div class="other-item">
+      <div><span>${name}</span><div class="other-marks">${tallyMarks(cnt)}</div></div>
+      <button class="tally-btn" onclick="addOtherCount('${name}')">+</button>
+    </div>`).join('');
+}
+function logCatch(id){
+  catches[id]++;
+  const m=document.getElementById('marks-'+id);
+  const c=document.getElementById('count-'+id);
+  if(m)m.textContent=tallyMarks(catches[id]);
+  if(c)c.textContent=catches[id]+' caught';
+  checkBadges();
+}
+function addOtherFish(){
+  const inp=document.getElementById('other-input');
+  const name=inp.value.trim();
+  if(!name)return;
+  otherFish[name]=(otherFish[name]||0)+1;
+  inp.value='';
+  renderTally();
+  checkBadges();
+}
+function addOtherCount(name){otherFish[name]=(otherFish[name]||0)+1;renderTally();checkBadges();}
+
+// ── BADGES ──
+function totalCatches(){return Object.values(catches).reduce((a,b)=>a+b,0)+Object.values(otherFish).reduce((a,b)=>a+b,0);}
+function speciesCaught(){return FISH.filter(f=>catches[f.id]>0).length;}
+function saltwaterSpecies(){return FISH.filter(f=>f.type==='saltwater'&&catches[f.id]>0).length;}
+function freshwaterSpecies(){return FISH.filter(f=>f.type==='freshwater'&&catches[f.id]>0).length;}
+function checkBadges(){
+  BADGES.forEach(b=>{
+    if(earnedBadges.has(b.id))return;
+    let ok=false;
+    if(b.type==='total'&&totalCatches()>=b.threshold)ok=true;
+    if(b.type==='saltwater'&&saltwaterSpecies()>=b.threshold)ok=true;
+    if(b.type==='freshwater'&&freshwaterSpecies()>=b.threshold)ok=true;
+    if(b.type==='species_count'&&speciesCaught()>=b.threshold)ok=true;
+    if(b.type==='species'&&b.species.some(s=>catches[s]>0))ok=true;
+    if(b.type==='multi'&&b.species.every(s=>catches[s]>0))ok=true;
+    if(ok){earnedBadges.add(b.id);showBadgePopup(b);}
+  });
+}
+function showBadgePopup(b){
+  document.getElementById('popupEmoji').textContent=b.emoji;
+  document.getElementById('popupTitle').textContent='Badge Earned: '+b.name;
+  document.getElementById('popupDesc').textContent=b.desc;
+  document.getElementById('badgePopup').classList.add('active');
+}
+function closeBadgePopup(){document.getElementById('badgePopup').classList.remove('active');}
+function renderBadges(){
+  document.getElementById('badges-grid').innerHTML=BADGES.map(b=>`
+    <div class="badge-card ${earnedBadges.has(b.id)?'earned':'locked'}">
+      <div class="badge-emoji">${b.emoji}</div>
+      <div class="badge-name">${b.name}</div>
+      <div class="badge-desc">${b.desc}</div>
+      <div class="badge-status">${earnedBadges.has(b.id)?'✅ Earned!':'🔒 '+b.req}</div>
+    </div>`).join('');
+}
+
+// ── SPOTS ──
+function buildStateTabs(){
+  document.getElementById('state-tabs').innerHTML=STATES.map((s,i)=>`
+    <button class="state-tab${i===0?' active':''}" onclick="selectState('${s.code}',this)">${s.code}</button>`).join('');
+}
+function selectState(code,el){
+  currentState=code;
+  document.querySelectorAll('.state-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  renderSpots();
+}
+function renderSpots(){
+  const spots=SPOTS[currentState];
+  const stateName=STATES.find(s=>s.code===currentState).name;
+  if(spots&&spots.length){
+    document.getElementById('spot-list').innerHTML=`
+      <div class="region-label">📍 Top Spots in ${stateName}</div>
+      <div class="spot-list">${spots.map(s=>`
+        <div class="spot-card">
+          <div class="spot-name">📍 ${s.name}</div>
+          <div class="spot-tags">${s.tags.map(t=>`<span class="spot-tag ${t==='kid-friendly'?'kid':''}">${t}</span>`).join('')}</div>
+          <div class="spot-desc">${s.desc}</div>
+        </div>`).join('')}</div>`;
+  } else {
+    document.getElementById('spot-list').innerHTML=`
+      <div class="region-label">📍 ${stateName}</div>
+      <div class="spot-list">
+        <div class="coming-soon-spot">
+          <div style="font-size:40px;margin-bottom:10px">🎣</div>
+          <p style="font-weight:700;color:#333;margin-bottom:6px">Spots Coming Soon!</p>
+          <p>We're adding the best fishing spots in ${stateName}. Check back soon!</p>
+        </div>
+      </div>`;
+  }
+}
+
+// ── INIT ──
+(function(){
+  renderFishGrid();
+  buildStateTabs();
+  renderSpots();
+  const f=FOTD[new Date().getDate()%FOTD.length];
+  document.getElementById('fotd-home').innerHTML=`
+    <div class="fotd-label">⭐ FISH OF THE DAY</div>
+    <div class="fotd-fish"><span class="fotd-emoji">${f.e}</span><div class="fotd-info"><h3>Today's Pick</h3><p>${f.t}</p></div></div>`;
+  const mo=new Date().getMonth();
+  const sea=mo<=1||mo===11?'winter':mo<=4?'spring':mo<=7?'summer':'fall';
+  const tip=SEASONS[sea];
+  document.getElementById('season-home').innerHTML=`
+    <div class="season-label">🗓️ SEASONAL TIP</div>
+    <div class="season-tip"><span class="ico">${tip.i}</span><div class="season-tip-text"><h4>${tip.h}</h4><p>${tip.t}</p></div></div>`;
+})();
+</script>
+</body>
+</html>
